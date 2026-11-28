@@ -51,6 +51,12 @@ ifeq ($(DEBUG),1)
 	TARGET := $(TARGET)_debug
 endif
 
+ifeq ($(RANDOMIZER),1)
+	CPPFLAGS += -DRANDOMIZER
+	ASFLAGS += --defsym RANDOMIZER=1
+	TARGET := $(TARGET)_rando
+endif
+
 BASEROM := $(TARGET)_baserom.gba
 TARGET := $(TARGET).gba
 
@@ -244,8 +250,11 @@ src/dma.s: src/dma.c
 src/sram/%.s: CFLAGS = -O1 -mthumb-interwork -fhex-asm
 src/sram/%.s: src/sram/%.c
 
-.PHONY: us
+.PHONY: rando us
 # us_debug eu eu_debug eu_beta jp jp_debug cn cn_debug
+
+rando:
+	$(MAKE) RANDOMIZER=1
 
 us:
 	$(MAKE) REGION=us
